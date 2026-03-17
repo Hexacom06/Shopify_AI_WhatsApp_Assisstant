@@ -1,0 +1,1 @@
+export default function ErrorState({error}:{error:Error | string | unknown}){return (<div className='p-8 text-center text-red-600'>Error: {String(error && typeof error === 'object' && 'message' in error ? error.message : error)}</div>);}

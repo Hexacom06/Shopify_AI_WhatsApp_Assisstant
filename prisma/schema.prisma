@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String?
+  isOnline      Boolean
+  scope         String?
+  expires       DateTime?
+  accessToken   String?
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean?
+  locale        String?
+  collaborator  Boolean?
+  emailVerified Boolean?
+
+  @@index([shop])
+}
+
+model Shop {
+  id              String    @id @default(cuid())
+  domain          String    @unique
+  accessToken     String
+  scopes          String?
+  timezone        String?
+  installedAt     DateTime  @default(now())
+  uninstalledAt   DateTime?
+  acrEnabled      Boolean   @default(true)
+  acrDelayMinutes Int       @default(15)
+  plan            String?   @default("free")
+  billingStatus   String?
+  codEnabled      Boolean?
+  quietStart      Int?         // 0–23
+  quietEnd        Int?         // 0–23
+  settingsJson    Json?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean?
+  phoneNumber   Int?
+
+  // Opposite relation fields added below
+  messages           Message[]
+  abandonedCheckouts AbandonedCheckout[]
+  reviewRequests     ReviewRequest[]
+  reminderLogs       ReminderLog[]
+  contextStores      ContextStore[]
+  codConfirms        CodConfirm[]
+  kpiEvents          KpiEvent[]
+  Template           Template[]
+  waButtonSettings   WaButtonSettings[]
+  gupshupAccount     GupshupAccount[]
+
+  @@index([domain])
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  shopId      String
+  type        String
+  to          String?
+  template    String?
+  payload     Json?
+  status      String
+  providerId  String?
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  readAt      DateTime?
+  failedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  webhookId   String?
+  shop        Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([type, createdAt])
+}
+
+model AbandonedCheckout {
+  id             String    @id @default(cuid())
+  shopId         String
+  checkoutId     String
+  checkoutUrl    String
+  customerPhone  String
+  status         String    @default("PENDING") // PENDING | RECOVERED | CANCELLED | EXPIRED
+  lastActivityAt DateTime  @default(now())
+  nextTouchAt    DateTime?
+  attempt        Int       @default(0) // 0 before first send, 1 after first, etc.
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, checkoutId])
+  @@index([shopId, status, createdAt])
+}
+
+model CodConfirm {
+  id          String    @id @default(cuid())
+  shopId      String
+  orderId     String // Shopify order ID
+  to          String // phone
+  status      String    @default("PENDING") // PENDING | CONFIRMED | REJECTED | TIMEOUT | CANCELLED
+  attempt     Int       @default(0) // last completed attempt
+  nextTouchAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  shop        Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, orderId])
+  @@index([shopId, status, nextTouchAt])
+}
+
+model ReviewRequest {
+  id            String   @id @default(cuid())
+  shopId        String
+  orderId       String
+  customerPhone String
+  status        String   @default("SCHEDULED")
+  sendAt        DateTime
+  createdAt     DateTime @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, status, sendAt])
+}
+
+model ReminderLog {
+  id      String   @id @default(cuid())
+  shopId  String
+  orderId String
+  status  String   @default("SENT")
+  sentAt  DateTime @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, orderId])
+}
+
+model ContextStore {
+  id                     String   @id @default(cuid())
+  shopId                 String
+  customerPhone          String
+  shopifyCustomerId      String?
+  lastOrderStatus        String?
+  totalSpent             Float    @default(0)
+  orderCount             Int      @default(0)
+  codOrderCount          Int      @default(0)
+  rtoCount               Int      @default(0)
+  discountCodeUsageCount Int      @default(0)
+  averageOrderValue      Float    @default(0)
+  tags                   Json     @default("[]")
+  lastInteractionAt      DateTime @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, customerPhone])
+}
+
+model KpiEvent {
+  id      String   @id @default(cuid())
+  shopId  String
+  feature String
+  action  String
+  meta    Json?
+  at      DateTime @default(now())
+  shop    Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, feature, action, at])
+}
+
+
+model Template {
+  id              String   @id @default(cuid())
+  shopId          String
+  name            String            // internal logical name (e.g., "ACR_V1")
+  channelName     String            // Twilio template name (e.g., "acr_v1")
+  category        String            // "utility" | "marketing" | "auth"
+  language        String            // ISO code, e.g., "en"
+  body            String
+  placeholdersJson Json
+  status          String            // "draft" | "submitted" | "approved" | "rejected"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  @@unique([shopId, name], name: "shopId_name")
+}
+
+model WaButtonSettings {
+  shopId      String   @id
+  phone       String
+  label       String?    @default("Chat with us")
+  size        String?    @default("md")
+  position    String?    @default("right")
+  accentColor String?    @default("#25D366")
+  theme       String?    @default("light")
+  prefill     String?
+  includeUrl  Boolean    @default(false)
+  chatWindow  Boolean    @default(true)
+  zIndex      Int?       @default(9300)
+  desktopType String?    @default("wa")
+  device      String?    @default("both")
+  isEnabled   Boolean    @default(false)
+  iconId      String?    @default("whatsapp-default-1")
+
+  shop        Shop      @relation(fields: [shopId], references: [id])
+}
+
+
+
+model GupshupAccount {
+  id             String   @id @default(cuid())
+  shopId         String   @unique
+  status         String   @default("DISCONNECTED") // DISCONNECTED|PENDING|CONNECTED|ERROR
+  onboardingId   String?  // PSP onboarding flow id (from Gupshup)
+  partnerAppId   String?  // partner app id (if returned)
+  appId          String?  // merchant app id (for messaging)
+  apiKey         String?  // messaging API key (scoped to merchant app)
+  wabaId         String?  // WhatsApp Business Account id
+  phoneNumber    String?  // connected WABA number
+  businessName   String?
+  errorReason    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  shop           Shop     @relation(fields: [shopId], references: [id])
+}

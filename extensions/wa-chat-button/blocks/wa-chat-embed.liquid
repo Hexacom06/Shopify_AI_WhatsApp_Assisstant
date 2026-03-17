@@ -1,0 +1,21 @@
+{% comment %} App Embed for WA Chat Button — DB is the single source of truth {% endcomment %}
+
+<link rel="stylesheet" href="{{ 'wa-chat.css' | asset_url }}?v={{ 'now' | date: '%s' }}" />
+<script src="{{ 'wa-chat.js' | asset_url }}?v={{ 'now' | date: '%s' }}" defer></script>
+
+<meta id="wa-chat-meta"
+      data-shop-name="{{ shop.name | escape }}"
+      data-page-type="{{ request.page_type | downcase }}"
+      data-product-title="{{ product.title | default: '' | escape }}"
+      data-timezone="{{ shop.timezone | default: 'UTC' | escape }}" />
+
+<script id="wa-chat-advanced" type="application/json">{}</script>
+
+{% schema %}
+{
+  "name": "WhatsApp Chat Button",
+  "target": "body",
+  "settings": [],
+  "enabled_on": { "templates": ["*"] }
+}
+{% endschema %}

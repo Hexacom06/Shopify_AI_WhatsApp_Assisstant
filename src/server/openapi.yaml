@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: WA Assist API
+  version: "1.0.0"
+  description: >
+    Minimal, validator-friendly spec for the backend. Covers only the paths
+    used by the UI so the OpenAPI validator won't block requests.
+servers:
+  - url: /api
+
+paths:
+  /manual/abandoned:
+    get:
+      summary: List abandoned checkouts (last 60 days)
+      operationId: listAbandoned
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+        - in: query
+          name: q
+          schema: { type: string, nullable: true }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseManualList'
+
+  /manual/orders:
+    get:
+      summary: List orders (last 60 days)
+      operationId: listOrders
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+        - in: query
+          name: q
+          schema: { type: string, nullable: true }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseManualList'
+
+  /manual/log-send:
+    post:
+      summary: Log a manual message send event
+      operationId: manualLogSend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualLogSend'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+
+  '/templates/{type}':
+    parameters:
+      - in: path
+        name: type
+        required: true
+        schema:
+          type: string
+          enum: [order, acr]
+    get:
+      summary: Get template by type (order|acr)
+      operationId: getTemplateByType
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseTemplate'
+    put:
+      summary: Save template by type (order|acr)
+      operationId: putTemplateByType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateSaveRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseTemplate'
+
+  /wa-button/settings:
+    get:
+      summary: Get WhatsApp button settings
+      operationId: getWaButtonSettings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+    post:
+      summary: Save WhatsApp button settings
+      operationId: saveWaButtonSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+
+  /wa/settings:
+    get:
+      summary: Get legacy WA settings (back-compat)
+      operationId: getLegacyWaSettings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+    put:
+      summary: Save legacy WA settings (back-compat)
+      operationId: putLegacyWaSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+
+  /settings:
+    get:
+      summary: Get app settings
+      operationId: getSettings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+    put:
+      summary: Save app settings
+      operationId: putSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseGeneric'
+
+components:
+  schemas:
+
+    ApiResponseManualList:
+      type: object
+      properties:
+        statusCode: { type: integer, example: 200 }
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items: { type: object, additionalProperties: true }
+            nextCursor:
+              type: [string, 'null']
+              nullable: true
+      required: [statusCode, data]
+
+    ApiResponseTemplate:
+      type: object
+      properties:
+        statusCode: { type: integer, example: 200 }
+        data:
+          type: object
+          properties:
+            content: { type: string }
+            placeholders:
+              type: array
+              items: { type: string }
+          required: [content]
+      required: [statusCode, data]
+
+    ApiResponseGeneric:
+      type: object
+      properties:
+        statusCode: { type: integer, example: 200 }
+        data:
+          description: Payload (shape varies by route)
+          type: [object, 'null']
+          nullable: true
+          additionalProperties: true
+
+    ManualLogSend:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [ACR, ORDER] }
+        to: { type: string }
+        link: { type: string }
+        template: { type: [string, 'null'], nullable: true }
+        payload: { type: [object, 'null'], nullable: true, additionalProperties: true }
+      required: [id, type, to, link]
+
+    TemplateSaveRequest:
+      type: object
+      properties:
+        content: { type: string }
+        placeholders:
+          type: array
+          items: { type: string }
+      required: [content]

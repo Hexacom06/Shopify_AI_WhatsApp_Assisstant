@@ -1,0 +1,1 @@
+export default function EmptyState({title,subtitle}:{title:string;subtitle?:string}){return (<div className='p-8 text-center text-gray-500'><div className='text-lg'>{title}</div>{subtitle&&<div className='text-sm mt-1'>{subtitle}</div>}</div>);}

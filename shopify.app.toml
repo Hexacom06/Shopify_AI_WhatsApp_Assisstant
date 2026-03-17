@@ -1,0 +1,31 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "ff386d63e19883d46497389f4ffe7faf"
+name = "APP3-WA-FINAL-PUBLIC"
+handle = "app3-wa-final-public"
+application_url = "https://rohit.localdevelopment.online/admin"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+
+[webhooks]
+api_version = "2025-07"
+
+[auth]
+redirect_urls = [
+  "https://rohit.localdevelopment.online/auth/callback",
+  "https://rohit.localdevelopment.online/auth/exit-iframe"
+]
+
+[pos]
+embedded = false
+
+[access_scopes]
+scopes = "read_orders,read_checkouts,read_customers,read_products,read_themes"
+
+
+[app_proxy]
+url = "https://rohit.localdevelopment.online/apps/wa-config"
+subpath = "wa-config"
+prefix = "apps"

@@ -1,0 +1,126 @@
+/* Launcher button */
+#wa-chat-launcher {
+  position: fixed;
+  right: 24px;             /* default right */
+  bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  border: 0;
+  background: transparent;
+  z-index: 2147483000;
+  transition: transform 0.12s ease, opacity 0.18s ease;
+}
+
+/* Icon sizing */
+#wa-chat-launcher.icon-only .wa-icon svg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.22));
+}
+#wa-chat-launcher.icon-only:hover .wa-icon svg {
+  transform: translateY(-1px);
+}
+
+/* Mini Chat Panel (hidden by default) */
+#wa-mini {
+  display: none;
+  position: fixed;
+  right: 24px;             /* default right */
+  bottom: 92px;
+  width: min(92vw, 360px);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.22);
+  z-index: 2147483200;
+  background: #fff;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Show when ".show" class is present */
+#wa-mini.show {
+  display: flex;
+  animation: waMiniSlideIn .2s ease forwards;
+}
+
+/* Simple entrance animation */
+@keyframes waMiniSlideIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Mini header */
+#wa-mini .wa-head {
+  background: #075E54;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .8rem 1rem;
+  font-weight: 700;
+  font-size: 1.05em;
+}
+#wa-mini .wa-head .wa-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+/* Composer */
+#wa-mini .wa-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: .75rem;
+  background: #fff;
+  border-radius: 0 0 18px 18px;
+}
+#wa-mini .wa-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  resize: vertical;
+  border: 1px solid rgba(0,0,0,.1);
+  border-radius: 24px;
+  padding: .65rem .9rem;
+  font: 15px/1.35 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  background: #fff;
+  outline: none;
+}
+#wa-mini .wa-composer .wa-send {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: #25D366;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  transition: transform 0.12s ease;
+}
+#wa-mini .wa-composer .wa-send:active {
+  transform: translateY(1px);
+}
+
+/* Size variants for the launcher */
+#wa-chat-launcher.size-sm  .wa-icon svg { width: 44px; height: 44px; }
+#wa-chat-launcher.size-md  .wa-icon svg { width: 56px; height: 56px; }
+#wa-chat-launcher.size-lg  .wa-icon svg { width: 64px; height: 64px; }
+#wa-chat-launcher.size-xl  .wa-icon svg { width: 72px; height: 72px; }
+#wa-chat-launcher.size-xxl .wa-icon svg { width: 84px; height: 84px; }
+
+/* === Position overrides driven by .pos-left / .pos-right === */
+#wa-chat-launcher.pos-left { left: 24px; right: auto; }
+#wa-mini.pos-left          { left: 24px; right: auto; }
+
+#wa-chat-launcher.pos-right { right: 24px; left: auto; }
+#wa-mini.pos-right          { right: 24px; left: auto; }
